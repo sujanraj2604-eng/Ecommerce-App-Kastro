@@ -47,13 +47,17 @@ public class DAO {
 				b.setBid(rs.getInt(1));
 				b.setBname(rs.getString(2));
 				listb.add(b);
+				
 			}
-		}catch (Exception e) {
-			e.printStackTrace();
+			
+			
+				
+			}catch (Exception e) {
+				e.printStackTrace();
+			}
+			
+			return listb;
 		}
-		
-		return listb;
-	}
 	
 	
 	// list all category
@@ -75,22 +79,27 @@ public class DAO {
 				c.setCid(rs.getInt(1));
 				c.setCname(rs.getString(2));
 				listc.add(c);
+				
 			}
-		}catch (Exception e) {
-			e.printStackTrace();
+			
+			
+				
+			}catch (Exception e) {
+				e.printStackTrace();
+			}
+			
+			return listc;
 		}
-		
-		return listc;
-	}
 	
 	
-	// add product
+	//
+public int  addproduct(HttpServletRequest request) {
+		
 	
-	public int addproduct(HttpServletRequest request) {
-		
-		String path = request.getServletContext().getRealPath("/");
-		
-		int a = 0;
+	String path = request.getServletContext().getRealPath("/");
+	
+	
+		int a =  0;
 		try {
 			
 			String pname = "";
@@ -103,6 +112,7 @@ public class DAO {
 			String sql = "insert into product(pname,pprice,pquantity,pimage,bid,cid) values(?,?,?,?,?,?)";
 			PreparedStatement ps= conn.prepareStatement(sql);
 			
+
 			List<FileItem> multiparts = new ServletFileUpload(new DiskFileItemFactory()).parseRequest(request);
 			
 			for (FileItem item1 : multiparts) {
@@ -115,9 +125,10 @@ public class DAO {
 
 					if (item1.getFieldName().equals("pquantity"))
 						pquantity = Integer.parseInt(item1.getString());
+					
 
 					if (item1.getFieldName().equals("bname"))
-					{
+						{
 						if(item1.getString().equals("samsung"))
 							bid = 1;
 						if(item1.getString().equals("sony"))
@@ -128,7 +139,7 @@ public class DAO {
 							bid = 4;
 						if(item1.getString().equals("onida"))
 							bid = 5;
-					}
+						}
 					if (item1.getFieldName().equals("cname"))
 					{
 						if(item1.getString().equals("laptop"))
@@ -140,20 +151,25 @@ public class DAO {
 						if(item1.getString().equals("watch"))
 							cid = 4;
 					}
+
 				}
+				
 				else
-				{
+					{
 					com.utility.MyUtilities m1=new MyUtilities();
 					String destinationpath = path + "/images/";
 					ArrayList <String> ext=new ArrayList();
 					ext.add(".jpg");ext.add(".bmp");ext.add(".jpeg");ext.add(".png");ext.add(".webp");
 					
 					pimage = m1.UploadFile(item1, destinationpath, ext);
-				}
+					
+					}
 			}
 			
 			if(pimage.equals("Problem with upload") == false)
 			{
+				
+				
 				ps.setString(1, pname);
 				ps.setInt(2,pprice);
 				ps.setInt(3,pquantity);
@@ -167,3 +183,122 @@ public class DAO {
 			System.out.println("pname: " + pname);
 			System.out.println("pprice: " + pprice);
 			System.out.println("pquantity: " + pquantity);
+			System.out.println("pimage: " + pimage);
+			System.out.println("bid: " + bid);
+			System.out.println("cid: " + cid);
+
+			
+			conn.close();
+			
+		}catch (Exception e) {
+			System.out.println(e);
+		}
+	return a;
+		
+	}
+
+
+//display all customers
+
+public List<customer> getAllCustomer()
+{
+	List<customer> list = new ArrayList <customer>();
+	
+	customer c = null;
+	
+	try {
+		String sql = "select * from customer";
+		PreparedStatement ps = conn.prepareStatement(sql);
+		
+	ResultSet rs = ps.executeQuery();
+	
+	while(rs.next())
+	{
+		c = new customer();
+		c.setName(rs.getString(1));
+		c.setPassword(rs.getString(2));
+		c.setEmail_Id(rs.getString(3));
+		c.setContact_No(rs.getInt(4));
+		list.add(c);
+		
+	}
+	
+	
+		
+	}catch (Exception e) {
+		e.printStackTrace();
+	}
+	
+	return list;
+}
+
+
+//Delete Customer
+
+	public boolean deleteCustomer(customer c)
+	{
+		boolean f = false;
+		
+		try {
+			
+			String sql = "delete from customer where Name = ? and Email_Id = ?";
+			
+			PreparedStatement ps = conn.prepareStatement(sql);
+			
+			ps.setString(1, c.getName());
+			ps.setString(2, c.getEmail_Id());
+			
+			
+			int i = ps.executeUpdate();
+			
+			
+			if(i == 1)
+			{
+				f = true;
+			}
+			
+			
+		}catch (Exception e) {
+			e.printStackTrace();
+		}
+		
+		return f;
+	}
+
+	
+	// display selected customer
+
+public List<customer> getCustomer(String eid)
+{
+	List<customer> list = new ArrayList <customer>();
+	
+	customer c = null;
+	
+	try {
+		String sql = "select * from customer where Email_Id=?";
+		PreparedStatement ps = conn.prepareStatement(sql);
+		
+		ps.setString(1, eid);
+	ResultSet rs = ps.executeQuery();
+	
+	while(rs.next())
+	{
+		c = new customer();
+		c.setName(rs.getString(1));
+		c.setPassword(rs.getString(2));
+		c.setEmail_Id(rs.getString(3));
+		c.setContact_No(rs.getInt(4));
+		list.add(c);
+		
+	}
+	
+	
+		
+	}catch (Exception e) {
+		e.printStackTrace();
+	}
+	
+	return list;
+}
+	
+}
